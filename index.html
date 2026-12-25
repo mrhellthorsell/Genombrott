@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genombrott</title>
+<meta name="description" content="I am because you are.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e85a14'/%3E%3Ctext x='50' y='74' font-family='Helvetica,Arial,sans-serif' font-size='70' font-weight='700' fill='%23161616' text-anchor='middle' transform='rotate(-6 50 50)'%3EG%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #161616;
+    --paper: #e85a14;
+    --pad: clamp(16px, 2.4vw, 40px);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--pad);
+    overflow-x: hidden;
+  }
+  /* Film grain over the whole page */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .3;
+    mix-blend-mode: multiply;
+  }
+  h1 {
+    font-weight: 700;
+    font-size: min(17vw, 25vh);
+    line-height: .84;
+    letter-spacing: -.06em;
+    margin-left: -.03em;
+    padding-top: .04em;
+    filter: url(#ink);
+  }
+  h1 .line {
+    display: block;
+    white-space: nowrap;
+    transform-origin: 0 60%;
+  }
+  h1 .ch {
+    display: inline-block;
+    transform-origin: 50% 70%;
+  }
+  footer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    font-size: clamp(13px, 1.15vw, 18px);
+    letter-spacing: -.01em;
+    filter: url(#ink-soft);
+  }
+  footer > * { justify-self: start; }
+  footer span { transform: rotate(-.3deg); }
+  footer a   { transform: rotate(.4deg) translateY(2px); }
+  a {
+    color: inherit;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity .2s ease;
+  }
+  a:hover, a:focus-visible { opacity: .5; }
+  a:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  @media (max-width: 600px) {
+    h1 { font-size: min(20.5vw, 22vh); }
+    footer { grid-template-columns: 1fr 1fr; }
+    footer a { justify-self: end; }
+  }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation=".6" result="soft"/>
+      <feComponentTransfer in="soft">
+        <feFuncA type="linear" slope="1.6" intercept="-.15"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="ink-soft" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation=".25"/>
+    </filter>
+  </svg>
+  <main>
+    <h1 aria-label="I am because you are">
+      <span class="line">I am</span>
+      <span class="line">because</span>
+      <span class="line">you are</span>
+    </h1>
+  </main>
+  <footer>
+    <span>Genombrott.se</span>
+    <a href="mailto:jerker@genombrott.se">Contact</a>
+  </footer>
+  <script>
+    // Hand-set, slightly sloppy type: every letter and line gets its own
+    // small tilt and nudge. Seeded, so the page looks the same on every visit.
+    (function () {
+      var s = 19;
+      function rnd() {
+        s |= 0; s = s + 0x6D2B79F5 | 0;
+        var t = Math.imul(s ^ s >>> 15, 1 | s);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      }
+      function r(a, b) { return a + (b - a) * rnd(); }
+
+      var lineMoves = [
+        { rot: -0.6, x: .00 },
+        { rot:  0.4, x: .02 },
+        { rot: -0.3, x: .01 }
+      ];
+
+      document.querySelectorAll('h1 .line').forEach(function (line, i) {
+        var text = line.textContent;
+        line.textContent = '';
+        line.setAttribute('aria-hidden', 'true');
+        var m = lineMoves[i] || { rot: 0, x: 0 };
+        line.style.transform = 'translateX(' + m.x + 'em) rotate(' + m.rot + 'deg)';
+        for (var k = 0; k < text.length; k++) {
+          var c = text[k];
+          var span = document.createElement('span');
+          span.className = 'ch';
+          if (c === ' ') {
+            span.innerHTML = '&nbsp;';
+            span.style.width = r(.18, .26) + 'em';
+          } else {
+            span.textContent = c;
+            span.style.transform =
+              'translateY(' + r(-.014, .014).toFixed(3) + 'em) ' +
+              'rotate(' + r(-1.1, 1.1).toFixed(2) + 'deg) ' +
+              'scale(' + r(.99, 1.015).toFixed(3) + ')';
+            span.style.marginRight = r(-.012, .006).toFixed(3) + 'em';
+          }
+          line.appendChild(span);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
